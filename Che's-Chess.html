@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Chess</title>
+<style>
+:root{color-scheme:dark;--red:#f0e2c2;--dark:#9b6543;--gold:#e5d074;--muted:#b7b7b7}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;background:#171516;color:#f5f5f5}body{min-height:100vh;overflow:hidden}
+.shell{display:grid;grid-template-columns:212px minmax(570px,1fr) minmax(400px,32vw);height:100vh;background:radial-gradient(ellipse at 31% 25%,#302b2c 0,#1d1b1c 40%,#141313 100%)}
+.sidebar{position:relative;display:flex;flex-direction:column;padding:17px 17px 14px;background:rgba(12,12,12,.62);overflow:hidden}.sidebar:before{content:"";position:absolute;inset:12% -30% 18% -18%;opacity:.14;background:radial-gradient(ellipse at 50% 20%,#aaa 0 10%,transparent 12%),radial-gradient(ellipse at 15% 60%,#aaa 0 15%,transparent 17%);filter:blur(13px);pointer-events:none}.brand,.nav,.side-bottom{position:relative;z-index:1}.brand{display:flex;align-items:center;font-size:25px;font-weight:800;letter-spacing:-1.2px;margin-bottom:24px;line-height:1}.brand .pawn{color:#83b94c;font-size:37px;line-height:1;vertical-align:middle}.nav{display:grid;gap:8px}.navitem{height:43px;display:flex;align-items:center;gap:14px;font-weight:700;color:#d0d0d0;font-size:16px}.navitem .ico{width:32px;font-size:25px;text-align:center}.navitem.trial{color:#45c9ef;margin-top:10px}.side-bottom{margin-top:auto;display:grid;gap:16px;color:#bbb;font-size:14px;font-weight:700}.search,.profile{display:flex;gap:15px;align-items:center}.profile img{width:30px;height:30px;object-fit:cover;border-radius:5px}.gearrow{display:flex;justify-content:space-between;font-size:20px;padding:0 4px}
+.center{min-width:0;padding:18px 22px 14px;display:flex;flex-direction:column;align-items:center}.opponent{align-self:stretch;display:flex;align-items:center;gap:13px;font-size:16px;font-weight:700;margin:0 0 15px}.avatar{width:49px;height:45px;border-radius:6px;background:#282626;display:grid;place-items:center;font-size:34px;color:#111}.board{width:min(100%,min(calc(100vh - 104px),740px));aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:2px solid var(--gold);border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px #453d2d}.sq{position:relative;display:flex;align-items:center;justify-content:center;border:1px solid var(--gold);font-size:clamp(32px,4.7vw,68px);line-height:1;appearance:none;padding:0;color:inherit;cursor:pointer}.board .sq.legal{background-image:radial-gradient(circle,#d4d9a8a8 0 18%,transparent 20%)}.sq.selected{box-shadow:inset 0 0 0 5px #f6e65d}.sq.legal{background-image:radial-gradient(circle,#d4d9a8a8 0 18%,transparent 20%)}.sq.capture-target{box-shadow:inset 0 0 0 5px #f2d576aa}.sq.last-move{background-image:linear-gradient(#d4cf5988,#d4cf5988)}.piece[data-color="w"]{color:#fff5fb}.piece[data-color="b"]{color:#6976bd}.game-status{font-size:26px;font-weight:800;margin:10px 0 24px;text-align:center}#boardThemesButton,#playMenuButton,#puzzlesButton{cursor:pointer}#boardThemesButton:focus-visible,#playMenuButton:focus-visible,#puzzlesButton:focus-visible#boardThemesButton:focus-visible{outline:2px solid #54c6e8;outline-offset:2px}.puzzle-title{justify-content:flex-start;margin:14px 0 12px}.puzzle-instructions{color:#d5d0d0;font-size:16px;margin:0 0 18px}.puzzle-status{min-height:54px;padding:14px;border-radius:8px;background:#252324;border:1px solid #3b3839;font-weight:700;line-height:1.4;margin-bottom:14px}.next-puzzle-button{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}.next-puzzle-button:hover{background:linear-gradient(135deg,#343132,#272425)}.theme-title{justify-content:flex-start;margin:14px 0 22px}.theme-card{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:76px;padding:12px 18px;gap:16px}.theme-card h2{font-size:20px}.theme-card:hover{background:linear-gradient(135deg,#343132,#272425)}.theme-swatches{width:76px;height:42px;border-radius:6px;overflow:hidden;display:flex;flex:0 0 76px;border:1px solid #666}.theme-swatches i{display:block;width:50%;height:100%}.theme-swatches i:first-child{background:var(--theme-light,#fff)}.theme-swatches i:last-child{background:var(--theme-dark,#333)}.capture-panel{display:grid;gap:10px;margin:4px 0 22px}.capture-row{min-height:40px;display:grid;grid-template-columns:112px 1fr auto;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#252324;border:1px solid #3b3839}.capture-label{font-size:13px;color:#c9c4c5;font-weight:700}.captured-icons{font-size:23px;letter-spacing:2px;min-height:25px}.captured-icons.empty{color:#777;font-size:16px;letter-spacing:0}.captured-icons .captured-white{color:#fff5fb}.captured-icons .captured-black{color:#8792d8}.material-diff{font-weight:800;color:#f1d879;font-size:16px;white-space:nowrap}.sq:nth-child(16n+1),.sq:nth-child(16n+3),.sq:nth-child(16n+5),.sq:nth-child(16n+7),.sq:nth-child(16n+10),.sq:nth-child(16n+12),.sq:nth-child(16n+14),.sq:nth-child(16n+16){background:var(--red)}.sq:nth-child(16n+2),.sq:nth-child(16n+4),.sq:nth-child(16n+6),.sq:nth-child(16n+8),.sq:nth-child(16n+9),.sq:nth-child(16n+11),.sq:nth-child(16n+13),.sq:nth-child(16n+15){background:var(--dark)}.piece{filter:drop-shadow(1px 2px 1px #222);user-select:none}.rank,.file{position:absolute;color:#d5c69a;font-size:16px;font-weight:500}.rank{left:3px;top:3px}.file{right:3px;bottom:1px}.player{align-self:stretch;display:flex;align-items:center;gap:12px;margin-top:10px;font-weight:700}.player img{height:48px;width:50px;border-radius:4px;object-fit:cover}.flag{font-size:14px}
+.right{padding:18px 32px 20px 20px;background:rgba(13,12,12,.62);overflow:auto;scrollbar-width:thin;scrollbar-color:#373434 transparent}.title{display:flex;justify-content:center;align-items:center;gap:17px;font-size:38px;font-weight:800;margin:19px 0 52px}.title span{font-size:43px}.cards{display:grid;gap:10px}.mode-card,.side-card{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}.difficulty-heading{font-size:16px;font-weight:800;margin:22px 0 10px}.difficulty-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.difficulty-button{border:1px solid #444041;border-radius:8px;background:#282627;color:#ddd;padding:9px 5px;font:700 13px Arial,sans-serif;cursor:pointer}.difficulty-button:hover,.difficulty-button[aria-pressed="true"]{border-color:#e5d074;background:#383435;color:#fff}.side-card{min-height:82px;padding:12px 20px;gap:14px}.side-card h2{font-size:22px}.mode-card:hover,.side-card:hover{background:linear-gradient(135deg,#343132,#272425)}.back-button{appearance:none;border:0;background:transparent;color:#ddd;font:700 16px Arial,sans-serif;padding:8px 10px;cursor:pointer;margin:0 0 10px -10px}.back-button:hover{color:#fff}.white-piece{color:#fff}.black-piece{color:#222;text-shadow:0 0 1px #aaa}.card{min-height:124px;border-radius:14px;background:linear-gradient(135deg,#292728,#201e1f);border:1px solid #383536;display:flex;align-items:center;padding:20px 28px;gap:22px;box-shadow:0 5px 12px #0b0a0a66}.card .emoji{width:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:46px;line-height:1}.card h2{margin:0;font-size:27px;line-height:1.1}.card p{margin:0;color:#dedada;font-size:16px;line-height:1.45;max-width:240px}.morecard{min-height:90px}
+@media(max-width:1100px){.shell{grid-template-columns:180px minmax(490px,1fr)}.right{display:none}.center{padding-inline:18px}.board{width:min(100%,calc(100vh - 110px))}}
+@media(max-width:700px){body{overflow:auto}.shell{display:block;height:auto;min-height:100vh}.sidebar{height:auto;padding:10px 14px;flex-direction:row;align-items:center;justify-content:space-between}.brand{margin:0;font-size:21px}.nav{display:flex;gap:10px}.navitem{height:auto;font-size:0}.navitem .ico{font-size:21px;width:28px}.navitem.trial{display:none}.side-bottom{display:none}.center{padding:14px 8px}.opponent{margin-bottom:10px}.board{width:min(96vw,calc(100vh - 150px))}.right{display:block;padding:18px 14px}.title{font-size:30px;margin:8px 0 20px}.card{min-height:94px;padding:14px 18px}.side-card{min-height:72px;padding:10px 16px}.card h2{font-size:22px}.card p{font-size:14px}.card .emoji{font-size:36px;width:44px;flex-basis:44px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="pawn">♟</span>Che's Chess</div>
+    <nav class="nav" aria-label="Main navigation">
+      <div class="navitem" id="playMenuButton" role="button" tabindex="0"><span class="ico">♟</span>Play</div><div class="navitem" id="puzzlesButton" role="button" tabindex="0"><span class="ico">🧩</span>Puzzles</div><div class="navitem" id="boardThemesButton" role="button" tabindex="0"><span class="ico">🎨</span>Board Themes</div>
+    </nav>
+    <div class="side-bottom"><div class="search"><span style="font-size:24px">⌕</span>Search</div><div class="gearrow"><span>♟</span><span>✉</span><span>♟</span><span>⚙</span></div></div>
+  </aside>
+  <main class="center">
+    <div class="opponent"><div class="avatar">♟</div><span>Opponent</span></div>
+    <div class="board" aria-label="Decorative chessboard">
+      <div class="sq"><span class="rank">8</span><span class="piece">♖</span></div><div class="sq"><span class="piece">♘</span></div><div class="sq"><span class="piece">♗</span></div><div class="sq"><span class="piece">♕</span></div><div class="sq"><span class="piece">♔</span></div><div class="sq"><span class="piece">♗</span></div><div class="sq"><span class="piece">♘</span></div><div class="sq"><span class="piece">♖</span></div>
+      <div class="sq"><span class="rank">7</span><span class="piece">♙</span></div><div class="sq"><span class="piece">♙</span></div><div class="sq"><span class="piece">♙</span></div><div class="sq"><span class="piece">♙</span></div><div class="sq"><span class="piece">♙</span></div><div class="sq"><span class="piece">♙</span></div><div class="sq"><span class="piece">♙</span></div><div class="sq"><span class="piece">♙</span></div>
+      <div class="sq"><span class="rank">6</span></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="sq"><span class="rank">5</span></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="sq"><span class="rank">4</span></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="sq"><span class="rank">3</span></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div><div class="sq"></div>
+      <div class="sq"><span class="rank">2</span><span class="piece">♟</span></div><div class="sq"><span class="piece">♟</span></div><div class="sq"><span class="piece">♟</span></div><div class="sq"><span class="piece">♟</span></div><div class="sq"><span class="piece">♟</span></div><div class="sq"><span class="piece">♟</span></div><div class="sq"><span class="piece">♟</span></div><div class="sq"><span class="piece">♟</span></div>
+      <div class="sq"><span class="rank">1</span><span class="piece">♜</span><span class="file">a</span></div><div class="sq"><span class="piece">♞</span><span class="file">b</span></div><div class="sq"><span class="piece">♝</span><span class="file">c</span></div><div class="sq"><span class="piece">♛</span><span class="file">d</span></div><div class="sq"><span class="piece">♚</span><span class="file">e</span></div><div class="sq"><span class="piece">♝</span><span class="file">f</span></div><div class="sq"><span class="piece">♞</span><span class="file">g</span></div><div class="sq"><span class="piece">♜</span><span class="file">h</span></div>
+    </div>
+    
+  </main>
+  <aside class="right">
+    <section id="modePanel">
+      <div class="title"><span>♟</span>Play Chess</div>
+      <div class="cards">
+        <button class="card mode-card" type="button" data-mode="One Player"><span class="emoji">♙</span><span><h2>One Player</h2></span></button>
+        <button class="card mode-card" type="button" data-mode="VS. AI"><span class="emoji">🤖</span><span><h2>VS. AI</h2></span></button>
+      </div>
+    </section>
+    <section id="sidePanel" hidden>
+      <button class="back-button" id="backButton" type="button"><span aria-hidden="true">←</span> Back</button>
+      <div class="cards">
+        <button class="card side-card" type="button" data-color="w"><span class="emoji white-piece">♔</span><span><h2>Play as White</h2></span></button>
+        <button class="card side-card" type="button" data-color="b"><span class="emoji black-piece">♚</span><span><h2>Play as Black</h2></span></button>
+      </div>
+      <div id="difficultyPicker" hidden>
+        <div class="difficulty-heading">Bot Difficulty</div>
+        <div class="difficulty-options">
+          <button class="difficulty-button" type="button" data-difficulty="very-easy">Very Easy</button>
+          <button class="difficulty-button" type="button" data-difficulty="easy">Easy</button>
+          <button class="difficulty-button" type="button" data-difficulty="normal">Normal</button>
+          <button class="difficulty-button" type="button" data-difficulty="hard">Hard</button>
+          <button class="difficulty-button" type="button" data-difficulty="harder">Harder</button>
+          <button class="difficulty-button" type="button" data-difficulty="insane">Insane</button>
+          <button class="difficulty-button" type="button" data-difficulty="extreme">Extreme</button>
+        </div>
+      </div>
+    </section>
+    <section id="gamePanel" hidden>
+      <div class="game-status" id="gameStatus">White to move</div>
+      <div class="capture-panel" aria-label="Captured pieces">
+        <div class="capture-row" id="whiteCaptures"><span class="capture-label">White captured</span><span class="captured-icons"></span><span class="material-diff"></span></div>
+        <div class="capture-row" id="blackCaptures"><span class="capture-label">Black captured</span><span class="captured-icons"></span><span class="material-diff"></span></div>
+      </div>
+      <button class="back-button" id="endGameButton" type="button">■ End Game</button>
+      <button class="back-button" id="restartButton" type="button">↻ Restart game</button>
+      <button class="back-button" id="menuButton" type="button">← Back to options</button>
+    </section>
+      <section id="puzzlePanel" hidden>
+        <button class="back-button" id="puzzleBackButton" type="button"><span aria-hidden="true">←</span> Back</button>
+        <div class="title puzzle-title">Mate in One</div>
+        <p class="puzzle-instructions">You are White. Find a move that checkmates Black.</p>
+        <div class="puzzle-status" id="puzzleStatus">Find checkmate in one move.</div>
+        <button class="card next-puzzle-button" id="nextPuzzleButton" type="button" hidden><span class="emoji">♟</span><span><h2>Next Puzzle</h2></span></button>
+      </section>      <section id="themePanel" hidden>
+      <button class="back-button" id="themeBackButton" type="button"><span aria-hidden="true">←</span> Back</button>
+      <div class="title theme-title">Board Themes</div>
+      <div class="cards theme-cards">
+        <button class="card theme-card" type="button" data-theme="blue-white" data-light="#f0f0f0" data-dark="#4b83bd"><span class="theme-swatches"><i></i><i></i></span><span><h2>Blue &amp; White</h2></span></button>
+        <button class="card theme-card" type="button" data-theme="black-white" data-light="#f0f0f0" data-dark="#303030"><span class="theme-swatches"><i></i><i></i></span><span><h2>Black &amp; White</h2></span></button>
+        <button class="card theme-card" type="button" data-theme="brown-white" data-light="#f0e2c2" data-dark="#9b6543"><span class="theme-swatches"><i></i><i></i></span><span><h2>Brown &amp; White</h2></span></button>
+        <button class="card theme-card" type="button" data-theme="green-cream" data-light="#eeeed2" data-dark="#769656"><span class="theme-swatches"><i></i><i></i></span><span><h2>Green &amp; Cream</h2></span></button>
+        <button class="card theme-card" type="button" data-theme="purple-lavender" data-light="#f2e5ff" data-dark="#8055a6"><span class="theme-swatches"><i></i><i></i></span><span><h2>Purple &amp; Lavender</h2></span></button>
+        <button class="card theme-card" type="button" data-theme="red-charcoal" data-light="#cf4b55" data-dark="#303030"><span class="theme-swatches"><i></i><i></i></span><span><h2>Red &amp; Charcoal</h2></span></button>
+      </div>
+    </section>
+  </aside>
+</div>
+<script>
+(() => {
+  const boardEl = document.querySelector('.board');
+  const modePanel = document.getElementById('modePanel');
+  const sidePanel = document.getElementById('sidePanel');
+  const gamePanel = document.getElementById('gamePanel');  const themePanel = document.getElementById('themePanel');
+  const puzzlePanel=document.getElementById('puzzlePanel');
+  const puzzleStatus=document.getElementById('puzzleStatus');
+  const puzzleInstructions=document.querySelector('.puzzle-instructions');
+  const nextPuzzleButton=document.getElementById('nextPuzzleButton');
+  let puzzleMode=false,puzzleSolved=false,activePuzzle=null,activePuzzleIndex=-1,lastPuzzleIndex=-1,puzzleReturnPanel=modePanel,suspendedGame=null;
+  let returnPanel = modePanel;
+  const statusEl = document.getElementById('gameStatus');
+  const whiteCaptureRow = document.getElementById('whiteCaptures');
+  const blackCaptureRow = document.getElementById('blackCaptures');
+  const materialValue = {p:1,n:3,b:3,r:5,q:9,k:0};
+  let captures = {w:[], b:[]};
+  let state, selected = null, legal = [], orientation = 'w', lastMove = null, selectedMode = '', activeGameMode = 'One Player', aiMode = false, aiColor = 'b', aiThinking = false, aiTimer = null, selectedDifficulty = 'normal', activeDifficulty = 'normal', searchDeadline = 0, searchCancelled = false;
+  const initialBoardMarkup = boardEl.innerHTML;
+  const initialBoard = () => [
+    'r','n','b','q','k','b','n','r', ...Array(8).fill('p'),
+    ...Array(32).fill(null), ...Array(8).fill('P'),
+    'R','N','B','Q','K','B','N','R'
+  ];
+  const initialState = () => ({board:initialBoard(), turn:'w', rights:{K:true,Q:true,k:true,q:true}, ep:null, over:false});
+  const savedGameKey='chess-one-player-game';
+  function saveGame(){if(puzzleMode||!state)return;if(state.over){try{localStorage.removeItem(savedGameKey);}catch(error){}return;}try{localStorage.setItem(savedGameKey,JSON.stringify({state,captures,orientation,lastMove,gameMode:activeGameMode,aiColor,difficulty:activeDifficulty}));}catch(error){}}
+  function loadSavedGame(){try{const saved=JSON.parse(localStorage.getItem(savedGameKey)||'null');if(saved&&saved.state&&Array.isArray(saved.state.board)&&saved.state.board.length===64&&['w','b'].includes(saved.state.turn)&&saved.state.rights&&saved.captures&&Array.isArray(saved.captures.w)&&Array.isArray(saved.captures.b)&&['w','b'].includes(saved.orientation))return saved;}catch(error){}return null;}
+  function resumeSavedGame(saved){state=saved.state;captures=saved.captures;orientation=saved.orientation;lastMove=saved.lastMove||null;activeGameMode=saved.gameMode||'One Player';aiMode=activeGameMode==='VS. AI';activeDifficulty=saved.difficulty||'normal';selectedDifficulty=activeDifficulty;document.querySelectorAll('.difficulty-button').forEach(button=>button.setAttribute('aria-pressed',button.dataset.difficulty===selectedDifficulty?'true':'false'));aiColor=saved.aiColor||(orientation==='w'?'b':'w');aiThinking=false;selected=null;legal=[];modePanel.hidden=true;sidePanel.hidden=true;gamePanel.hidden=false;render();scheduleAiMove();}
+  const colorOf = p => p ? (p===p.toUpperCase()?'w':'b') : null;
+  const inside = (r,c) => r>=0 && r<8 && c>=0 && c<8;
+  const idx = (r,c) => r*8+c;
+  const rc = i => [Math.floor(i/8), i%8];
+  const dirs = {n:[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]], k:[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]], b:[[-1,-1],[-1,1],[1,-1],[1,1]], r:[[-1,0],[1,0],[0,-1],[0,1]]};
+  function pseudo(s, from, attacksOnly=false) {
+    const p=s.board[from], color=colorOf(p); if(!p) return [];
+    const [r,c]=rc(from), type=p.toLowerCase(), out=[];
+    const add=(rr,cc,extra={})=>{if(inside(rr,cc)) out.push({from,to:idx(rr,cc),...extra});};
+    if(type==='p'){
+      const d=color==='w'?-1:1, start=color==='w'?6:1;
+      if(attacksOnly){for(const dc of [-1,1]) add(r+d,c+dc); return out;}
+      if(inside(r+d,c+d*0) && !s.board[idx(r+d,c)]){add(r+d,c); if(r===start && !s.board[idx(r+2*d,c)]) add(r+2*d,c,{double:true});}
+      for(const dc of [-1,1]) if(inside(r+d,c+dc)){const to=idx(r+d,c+dc), target=s.board[to]; if((target&&colorOf(target)!==color)||to===s.ep) add(r+d,c+dc,{enPassant:to===s.ep});}
+      return out;
+    }
+    if(type==='n' || type==='k'){
+      for(const [dr,dc] of dirs[type]){const rr=r+dr,cc=c+dc;if(!inside(rr,cc))continue;const target=s.board[idx(rr,cc)];if(attacksOnly||!target||colorOf(target)!==color)add(rr,cc);}
+      if(type==='k'&&!attacksOnly){
+        const enemy=color==='w'?'b':'w', home=color==='w'?60:4, rightK=color==='w'?'K':'k', rightQ=color==='w'?'Q':'q';
+        if(from===home&&!inCheck(s,color)){
+          if(s.rights[rightK]&&!s.board[home+1]&&!s.board[home+2]&&s.board[home+3]===(color==='w'?'R':'r')&&!attacked(s,home+1,enemy)&&!attacked(s,home+2,enemy)) add(r,c+2,{castle:'K'});
+          if(s.rights[rightQ]&&!s.board[home-1]&&!s.board[home-2]&&!s.board[home-3]&&s.board[home-4]===(color==='w'?'R':'r')&&!attacked(s,home-1,enemy)&&!attacked(s,home-2,enemy)) add(r,c-2,{castle:'Q'});
+        }
+      }
+      return out;
+    }
+    const rays=type==='b'?dirs.b:type==='r'?dirs.r:[...dirs.b,...dirs.r];
+    for(const [dr,dc] of rays){let rr=r+dr,cc=c+dc;while(inside(rr,cc)){const to=idx(rr,cc),target=s.board[to];if(attacksOnly){out.push({from,to});if(target)break;}else if(!target){out.push({from,to});}else{if(colorOf(target)!==color)out.push({from,to});break;}rr+=dr;cc+=dc;}}
+    return out;
+  }
+  function attacked(s,square,by){for(let i=0;i<64;i++)if(colorOf(s.board[i])===by&&pseudo(s,i,true).some(m=>m.to===square))return true;return false;}
+  function inCheck(s,color){const king=s.board.findIndex(p=>p===(color==='w'?'K':'k'));return king<0||attacked(s,king,color==='w'?'b':'w');}
+  function apply(s,m){const p=s.board[m.from],color=colorOf(p),target=s.board[m.to],captured=m.enPassant?s.board[m.to+(color==="w"?8:-8)]:target;s.board[m.to]=p;s.board[m.from]=null;if(m.enPassant)s.board[m.to+(color==='w'?8:-8)]=null;if(m.castle){const rookFrom=m.to+(m.castle==='K'?1:-2),rookTo=m.to+(m.castle==='K'?-1:1);s.board[rookTo]=s.board[rookFrom];s.board[rookFrom]=null;}if(p.toLowerCase()==='p'&&(Math.floor(m.to/8)===0||Math.floor(m.to/8)===7))s.board[m.to]=color==='w'?'Q':'q';if(p==='K'){s.rights.K=s.rights.Q=false;}if(p==='k'){s.rights.k=s.rights.q=false;}if(m.from===63||m.to===63)s.rights.K=false;if(m.from===56||m.to===56)s.rights.Q=false;if(m.from===7||m.to===7)s.rights.k=false;if(m.from===0||m.to===0)s.rights.q=false;s.ep=m.double?m.to+(color==='w'?8:-8):null;s.turn=color==='w'?'b':'w';return captured;}
+  function legalFrom(s,from){const color=colorOf(s.board[from]);return pseudo(s,from).filter(m=>{const copy={board:s.board.slice(),turn:s.turn,rights:{...s.rights},ep:s.ep,over:s.over};apply(copy,m);return !inCheck(copy,color);});}
+  function allLegal(s,color){const all=[];for(let i=0;i<64;i++)if(colorOf(s.board[i])===color)all.push(...legalFrom(s,i));return all;}
+  const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+  function renderCaptures(){const totals={w:captures.w.reduce((n,p)=>n+materialValue[p.toLowerCase()],0),b:captures.b.reduce((n,p)=>n+materialValue[p.toLowerCase()],0)};for(const color of ["w","b"]){const row=color==="w"?whiteCaptureRow:blackCaptureRow,icons=row.querySelector(".captured-icons"),label=row.querySelector(".capture-label"),diff=row.querySelector(".material-diff");label.textContent=(color===orientation?"You":"Opponent")+" captured";icons.innerHTML="";icons.classList.toggle("empty",captures[color].length===0);if(captures[color].length===0){icons.textContent="—";}else{for(const piece of captures[color]){const item=document.createElement("span");item.className=colorOf(piece)==="w"?"captured-white":"captured-black";item.textContent=glyph[piece];icons.append(item);}}const advantage=color==="w"?totals.w-totals.b:totals.b-totals.w;diff.textContent=advantage>0?"+"+advantage:"";}}
+  function render(){boardEl.innerHTML='';for(let display=0;display<64;display++){const real=orientation==='w'?display:63-display,[r,c]=rc(real),button=document.createElement('button');button.type='button';button.className='sq';button.dataset.square=real;button.setAttribute('aria-label',`${'abcdefgh'[c]}${8-r}${state.board[real]?' '+(colorOf(state.board[real])==='w'?'white':'black')+' '+state.board[real].toLowerCase():' empty'}`);if(legal.some(m=>m.to===real))button.classList.add(state.board[real]?'capture-target':'legal');if(selected===real)button.classList.add('selected');if(lastMove&&(lastMove.from===real||lastMove.to===real))button.classList.add('last-move');if(state.board[real]){const span=document.createElement('span');span.className='piece';span.dataset.color=colorOf(state.board[real]);span.textContent=glyph[state.board[real]];button.append(span);}const displayRow=Math.floor(display/8),displayCol=display%8;if(displayCol===0){const rank=document.createElement('span');rank.className='rank';rank.textContent=String(8-r);button.append(rank);}if(displayRow===7){const file=document.createElement('span');file.className='file';file.textContent='abcdefgh'[c];button.append(file);}boardEl.append(button);}updateStatus();renderCaptures();}
+  function cloneState(s){return{board:s.board.slice(),turn:s.turn,rights:{...s.rights},ep:s.ep,over:s.over};}
+  function evaluatePosition(s,perspective){let score=0;for(let i=0;i<64;i++){const p=s.board[i];if(!p)continue;const color=colorOf(p),sign=color===perspective?1:-1,type=p.toLowerCase(),[r,c]=rc(i),center=(3.5-Math.abs(3.5-r))+(3.5-Math.abs(3.5-c));let positional=0;if(type==='n'||type==='b')positional=center*0.12;if(type==='p')positional=(color==='w'?(6-r):(r-1))*0.035;score+=sign*(materialValue[type]+positional);}return score;}
+    function minimax(s,depth,alpha,beta,ply){if(Date.now()>=searchDeadline){searchCancelled=true;return evaluatePosition(s,aiColor);}const moves=allLegal(s,s.turn);if(moves.length===0){if(!inCheck(s,s.turn))return 0;return s.turn===aiColor?-10000+ply:10000-ply;}if(depth===0)return evaluatePosition(s,aiColor);const maximizing=s.turn===aiColor;let best=maximizing?-Infinity:Infinity;moves.sort((a,b)=>{const va=s.board[a.to]?materialValue[s.board[a.to].toLowerCase()]:a.enPassant?1:0,vb=s.board[b.to]?materialValue[s.board[b.to].toLowerCase()]:b.enPassant?1:0;return vb-va;});for(const move of moves){const next=cloneState(s);apply(next,move);const score=minimax(next,depth-1,alpha,beta,ply+1);if(searchCancelled)break;if(maximizing){best=Math.max(best,score);alpha=Math.max(alpha,best);}else{best=Math.min(best,score);beta=Math.min(beta,best);}if(beta<=alpha)break;}return Number.isFinite(best)?best:evaluatePosition(s,aiColor);}
+  function chooseAiMove(){const moves=allLegal(state,aiColor);if(!moves.length)return null;const settings={easy:{depth:0,time:250,noise:1.2},normal:{depth:1,time:450,noise:0.35},hard:{depth:2,time:700,noise:0.12},harder:{depth:3,time:1000,noise:0.05},insane:{depth:4,time:1500,noise:0},extreme:{depth:5,time:1900,noise:0}};if(activeDifficulty==='very-easy')return moves[Math.floor(Math.random()*moves.length)];const config=settings[activeDifficulty]||settings.normal;searchDeadline=Date.now()+config.time;let bestMove=moves[Math.floor(Math.random()*moves.length)];for(let depth=0;depth<=config.depth;depth++){let depthBest=-Infinity,depthMove=bestMove,complete=true;const ordered=moves.slice().sort((a,b)=>{const va=state.board[a.to]?materialValue[state.board[a.to].toLowerCase()]:a.enPassant?1:0,vb=state.board[b.to]?materialValue[state.board[b.to].toLowerCase()]:b.enPassant?1:0;return vb-va;});for(const move of ordered){if(Date.now()>=searchDeadline){complete=false;break;}const next=cloneState(state);apply(next,move);const score=minimax(next,depth,-Infinity,Infinity,1);if(searchCancelled){complete=false;break;}const varied=score+(Math.random()-0.5)*config.noise;if(varied>depthBest){depthBest=varied;depthMove=move;}}if(!complete)break;bestMove=depthMove;}searchCancelled=false;return bestMove;}
+  
+  const puzzleSet=[
+    {fen:'k7/7p/1QK5/8/8/8/8/8 w - -'},
+    {fen:'7k/7p/5KQ1/8/8/8/8/8 w - -'},
+    {fen:'k1B5/7p/1QK5/8/8/8/8/8 w - -'},
+    {fen:'kr6/1R6/1QK5/8/8/8/8/7R w - -'},
+    {fen:'R7/8/8/8/8/5KQ1/6R1/6rk w - -'},
+    {fen:'k7/p1K5/8/8/8/8/8/1R6 w - -'},
+    {fen:'k1B5/p1K5/8/8/8/8/8/8 w - -'},
+    {fen:'k7/7p/1QK1N3/8/8/8/8/8 w - -'},
+    {fen:'k7/7p/1KN1N3/8/8/8/8/8 w - -'},
+    {fen:'k7/7p/2K1N3/2B5/8/8/8/1R6 w - -'},
+    {fen:'7k/5K1p/8/8/8/8/8/6R1 w - -'},
+    {fen:'7k/1P5p/5K2/8/8/8/8/8 w - -'},
+    {fen:'k7/p3Q3/1K6/8/8/8/8/8 w - -'}
+  ];
+    function puzzleFromFen(fen){const parts=fen.split(' '),board=Array(64).fill(null),rows=parts[0].split('/');rows.forEach((row,r)=>{let c=0;for(const ch of row){if(/\d/.test(ch))c+=Number(ch);else board[r*8+c++]=ch;}});return{board,turn:parts[1]==='b'?'b':'w',rights:{K:false,Q:false,k:false,q:false},ep:null,over:false};}
+  function puzzleToFen(s){const rows=[];for(let r=0;r<8;r++){let row='',empty=0;for(let c=0;c<8;c++){const p=s.board[r*8+c];if(!p)empty++;else{if(empty){row+=empty;empty=0;}row+=p;}}if(empty)row+=empty;rows.push(row);}return rows.join('/')+' '+s.turn+' - -';}
+  function buildPuzzlePool(){const pool=[],seen=new Set();for(const puzzle of puzzleSet){for(const [mirror,rotate] of [[false,false],[true,false]]){const source=puzzleFromFen(puzzle.fen),board=Array(64).fill(null);for(let i=0;i<64;i++){let p=source.board[i];if(!p)continue;let r=Math.floor(i/8),c=i%8;if(rotate){r=7-r;c=7-c;p=p===p.toUpperCase()?p.toLowerCase():p.toUpperCase();}if(mirror)c=7-c;board[r*8+c]=p;}const transformed={board,turn:rotate?(source.turn==='w'?'b':'w'):source.turn};const fen=puzzleToFen(transformed);if(!seen.has(fen)){seen.add(fen);pool.push({fen});}}}return pool;}
+  const puzzlePool=buildPuzzlePool();
+  function squareIndex(square){return(8-Number(square[1]))*8+'abcdefgh'.indexOf(square[0]);}
+  function restorePuzzleReturn(showPanel){if(suspendedGame){state=suspendedGame.state;captures=suspendedGame.captures;orientation=suspendedGame.orientation;lastMove=suspendedGame.lastMove;activeGameMode=suspendedGame.gameMode;selectedMode=suspendedGame.selectedMode||suspendedGame.gameMode;aiMode=suspendedGame.aiMode;aiColor=suspendedGame.aiColor;activeDifficulty=suspendedGame.difficulty;selected=null;legal=[];}else{state=null;}puzzleMode=false;activePuzzle=null;selected=null;legal=[];puzzlePanel.hidden=true;if(showPanel){puzzleReturnPanel.hidden=false;if(puzzleReturnPanel===gamePanel||puzzleReturnPanel===themePanel){render();scheduleAiMove();}else boardEl.innerHTML=initialBoardMarkup;}else boardEl.innerHTML=initialBoardMarkup;suspendedGame=null;}
+  function startRandomPuzzle(){if(!puzzleMode){saveGame();puzzleReturnPanel=[modePanel,sidePanel,gamePanel,themePanel].find(panel=>!panel.hidden)||modePanel;if(state)suspendedGame={state:cloneState(state),captures:{w:captures.w.slice(),b:captures.b.slice()},orientation,lastMove:lastMove?{...lastMove}:null,gameMode:activeGameMode,selectedMode,aiMode,aiColor,difficulty:activeDifficulty};else suspendedGame=null;}if(aiTimer!==null){clearTimeout(aiTimer);aiTimer=null;}aiThinking=false;puzzleMode=true;puzzleSolved=false;selectedMode='Puzzles';activePuzzleIndex=Math.floor(Math.random()*puzzlePool.length);if(puzzlePool.length>1&&activePuzzleIndex===lastPuzzleIndex)activePuzzleIndex=(activePuzzleIndex+1+Math.floor(Math.random()*(puzzlePool.length-1)))%puzzlePool.length;lastPuzzleIndex=activePuzzleIndex;activePuzzle=puzzlePool[activePuzzleIndex];state=puzzleFromFen(activePuzzle.fen);orientation=state.turn;aiMode=false;captures={w:[],b:[]};lastMove=null;selected=null;legal=[];modePanel.hidden=true;sidePanel.hidden=true;gamePanel.hidden=true;themePanel.hidden=true;puzzlePanel.hidden=false;nextPuzzleButton.hidden=true;puzzleInstructions.textContent='You are White. Find a move that checkmates Black.';puzzleStatus.textContent='Find checkmate in one move.';render();}  function scheduleAiMove(){if(!aiMode||!state||state.over||state.turn!==aiColor||aiThinking)return;aiThinking=true;statusEl.textContent='Computer is thinking…';aiTimer=window.setTimeout(()=>{aiTimer=null;if(!state||state.over||!aiMode||state.turn!==aiColor){aiThinking=false;return;}const move=chooseAiMove();if(move){const mover=state.turn,captured=apply(state,move);if(captured)captures[mover].push(captured);lastMove=move;}aiThinking=false;selected=null;legal=[];render();},420);}  function updateStatus(){if(!state)return;const color=state.turn, moves=allLegal(state,color), check=inCheck(state,color);if(moves.length===0){state.over=true;statusEl.textContent=check?(color==='w'?'Checkmate — Black wins':'Checkmate — White wins'):'Draw — Stalemate';}else if(aiMode&&color===aiColor)statusEl.textContent='Computer is thinking…';else statusEl.textContent=(color===orientation?'Your':'Opponent')+' ('+(color==='w'?'White':'Black')+') to move'+(check?' — Check!':'');saveGame();}
+  function clickSquare(square){if(state.over||(aiMode&&state.turn===aiColor))return;const p=state.board[square];if(selected!==null){const move=legal.find(m=>m.to===square);if(move){if(puzzleMode){const test=cloneState(state);apply(test,move);const isMate=allLegal(test,test.turn).length===0&&inCheck(test,test.turn);if(isMate){apply(state,move);lastMove=move;state.over=true;puzzleSolved=true;selected=null;legal=[];render();puzzleStatus.textContent='Correct! Checkmate in one.';nextPuzzleButton.hidden=false;return;}selected=null;legal=[];render();puzzleStatus.textContent='That move does not deliver mate. Try again.';return;}const mover=state.turn,captured=apply(state,move);if(captured)captures[mover].push(captured);lastMove=move;selected=null;legal=[];render();scheduleAiMove();return;}}if(p&&colorOf(p)===state.turn){selected=square;legal=legalFrom(state,square);}else{selected=null;legal=[];}render();}
+  boardEl.addEventListener('click',e=>{const cell=e.target.closest('.sq');if(cell&&state&&(!gamePanel.hidden||(puzzleMode&&!puzzlePanel.hidden)))clickSquare(Number(cell.dataset.square));});
+  function startGame(color){orientation=color;activeGameMode=selectedMode;aiMode=activeGameMode==='VS. AI';activeDifficulty=selectedDifficulty;aiColor=color==='w'?'b':'w';aiThinking=false;state=initialState();captures={w:[],b:[]};selected=null;legal=[];lastMove=null;modePanel.hidden=true;sidePanel.hidden=true;gamePanel.hidden=false;render();scheduleAiMove();}
+  const puzzlesButton=document.getElementById('puzzlesButton');
+  puzzlesButton.addEventListener('click',startRandomPuzzle);
+  puzzlesButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();startRandomPuzzle();}});
+  document.getElementById('puzzleBackButton').addEventListener('click',()=>restorePuzzleReturn(true));
+  nextPuzzleButton.addEventListener('click',startRandomPuzzle);  const playMenuButton=document.getElementById('playMenuButton');
+  const returnToPlayMenu=()=>{saveGame();if(aiTimer!==null){clearTimeout(aiTimer);aiTimer=null;aiThinking=false;}if(puzzleMode)restorePuzzleReturn(false);puzzlePanel.hidden=true;themePanel.hidden=true;gamePanel.hidden=true;sidePanel.hidden=true;modePanel.hidden=false;boardEl.innerHTML=initialBoardMarkup;};
+  playMenuButton.addEventListener('click',returnToPlayMenu);
+  playMenuButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();returnToPlayMenu();}});  document.querySelectorAll('.mode-card').forEach(card=>card.addEventListener('click',()=>{selectedMode=card.dataset.mode;document.getElementById('difficultyPicker').hidden=selectedMode!=='VS. AI';const saved=loadSavedGame();if(saved&&(saved.gameMode||'One Player')===selectedMode){resumeSavedGame(saved);return;}if(state&&!state.over&&activeGameMode===selectedMode){resumeSavedGame({state,captures,orientation,lastMove,gameMode:activeGameMode,aiColor});return;}modePanel.hidden=true;sidePanel.hidden=false;}));
+  document.getElementById('backButton').addEventListener('click',()=>{sidePanel.hidden=true;modePanel.hidden=false;});  const openThemePanel=()=>{returnPanel=[modePanel,sidePanel,gamePanel,puzzlePanel].find(panel=>!panel.hidden)||modePanel;modePanel.hidden=true;sidePanel.hidden=true;gamePanel.hidden=true;puzzlePanel.hidden=true;themePanel.hidden=false;};
+  const themeButton=document.getElementById('boardThemesButton');
+  const difficultyButtons=[...document.querySelectorAll('.difficulty-button')];
+  try{selectedDifficulty=localStorage.getItem('chess-ai-difficulty')||selectedDifficulty;}catch(error){};
+  difficultyButtons.forEach(button=>{button.setAttribute('aria-pressed',button.dataset.difficulty===selectedDifficulty?'true':'false');button.addEventListener('click',()=>{selectedDifficulty=button.dataset.difficulty;difficultyButtons.forEach(item=>item.setAttribute('aria-pressed',item===button?'true':'false'));try{localStorage.setItem('chess-ai-difficulty',selectedDifficulty);}catch(error){}});});
+  themeButton.addEventListener('click',openThemePanel);
+  themeButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openThemePanel();}});
+    const themeCards=[...document.querySelectorAll('.theme-card')];
+  const applyTheme=(button,save)=>{document.documentElement.style.setProperty('--red',button.dataset.light);document.documentElement.style.setProperty('--dark',button.dataset.dark);themeCards.forEach(card=>card.setAttribute('aria-pressed',card===button?'true':'false'));if(save){try{localStorage.setItem('chess-board-theme',button.dataset.theme);}catch(error){}}};
+  themeCards.forEach(button=>{button.querySelector('.theme-swatches').style.setProperty('--theme-light',button.dataset.light);button.querySelector('.theme-swatches').style.setProperty('--theme-dark',button.dataset.dark);button.addEventListener('click',()=>applyTheme(button,true));});
+  let savedTheme='brown-white';try{savedTheme=localStorage.getItem('chess-board-theme')||savedTheme;}catch(error){}
+  const startingTheme=themeCards.find(button=>button.dataset.theme===savedTheme)||themeCards.find(button=>button.dataset.theme==='brown-white');if(startingTheme)applyTheme(startingTheme,false);
+  document.getElementById('themeBackButton').addEventListener('click',()=>{themePanel.hidden=true;returnPanel.hidden=false;});
+  document.querySelectorAll('.side-card').forEach(card=>card.addEventListener('click',()=>{if(selectedMode==='One Player'||selectedMode==='VS. AI')startGame(card.dataset.color);}));
+  document.getElementById('endGameButton').addEventListener('click',()=>{if(!state||state.over)return;if(aiTimer!==null){clearTimeout(aiTimer);aiTimer=null;}aiThinking=false;state.over=true;statusEl.textContent='Game ended';saveGame();});
+  document.getElementById('restartButton').addEventListener('click',()=>startGame(orientation));
+  document.getElementById('menuButton').addEventListener('click',()=>{gamePanel.hidden=true;modePanel.hidden=false;sidePanel.hidden=true;state=null;selected=null;legal=[];boardEl.innerHTML=initialBoardMarkup;});
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
